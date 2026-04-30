@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Выявление победителей</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            color: #2f3b52;
+        }
+
+        .page {
+            max-width: 1480px;
+            margin: 32px auto;
+            background: #fff;
+            border: 1px solid #d9dde5;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            padding: 24px;
+            background: #eef1f6;
+            border-bottom: 1px solid #d9dde5;
+        }
+
+        .content {
+            padding: 24px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .fake-select,
+        .fake-button {
+            height: 42px;
+            border-radius: 8px;
+            border: 1px solid #cbd3df;
+            padding: 0 14px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            background: #fff;
+        }
+
+        .fake-select {
+            min-width: 220px;
+            justify-content: space-between;
+        }
+
+        .fake-button {
+            background: #2f6fc2;
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 0 22px;
+        }
+
+        .card {
+            border: 1px solid #d9dde5;
+            border-radius: 10px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .card-title {
+            text-align: center;
+            background: #eef1f6;
+            padding: 14px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #2f6fc2;
+            border-bottom: 1px solid #d9dde5;
+        }
+
+        .card-body {
+            padding: 18px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 18px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .finance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .stat-box {
+            border: 1px solid #d9dde5;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            background: #fafbfc;
+        }
+
+        .stat-box.highlight {
+            background: #fff8e8;
+            border-color: #e9c46a;
+        }
+
+        .stat-box.success {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .stat-box.info {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .stat-box .label {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .stat-box .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1d2c44;
+        }
+
+        .stat-box .subvalue {
+            font-size: 13px;
+            color: #6f7d93;
+            margin-top: 8px;
+        }
+
+        .numbers-row {
+            border-top: 1px solid #e4e8ef;
+            border-bottom: 1px solid #e4e8ef;
+            padding: 18px 0;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .numbers-label {
+            font-size: 18px;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+
+        .ball {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid #c7cfdb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            background: #fff;
+        }
+
+        .ball.empty {
+            color: #c7cfdb;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 8px;
+            border: 1px solid #d9dde5;
+            background: #fff;
+        }
+
+        thead th {
+            background: #eef1f6;
+            text-align: left;
+            padding: 12px;
+            font-size: 15px;
+        }
+
+        tbody td {
+            padding: 12px;
+            border-top: 1px solid #e4e8ef;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        .state-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #edf4ff;
+            color: #2f6fc2;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .muted {
+            color: #6f7d93;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        .json-cell {
+            font-family: Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #334155;
+        }
+
+        .side-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .small-pill {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats,
+            .finance-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="header" id="draw-title">
+        Выявление победителей — Лотерея "{{ draw_code }}"
+    </div>
+
+    <div class="content">
+        <div class="toolbar">
+            <div><strong>Событие:</strong> <span id="event-name">{{ event or "—" }}</span></div>
+            <div class="fake-select">Лотерея: <span id="draw-code">{{ draw_code }}</span></div>
+            <div class="fake-select">Состояние: <span id="state">{{ state or "—" }}</span></div>
+            <div class="fake-button">Live Dashboard</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                Информация о тираже {{ draw_code }}
+            </div>
+
+            <div class="card-body">
+                <div class="state-badge">
+                    Статус: <span id="state-badge-text">{{ state or "—" }}</span>
+                </div>
+
+                <div class="main-grid">
+                    <div>
+                        <div class="stats">
+                            <div class="stat-box">
+                                <div class="label">Продано билетов</div>
+                                <div class="value" id="sold-tickets">{{ sold_tickets }}</div>
+                            </div>
+
+                            <div class="stat-box">
+                                <div class="label">Всего сеток</div>
+                                <div class="value" id="grids-total">{{ grids_total }}</div>
+                            </div>
+
+                            <div class="stat-box highlight">
+                                <div class="label">Текущий джекпот</div>
+                                <div class="value" id="jackpot-amount">{{ jackpot_amount }}</div>
+                                <div class="subvalue">
+                                    Базовый: <span id="jackpot-base-amount">{{ jackpot_base_amount | default("0") }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title">Финансы тиража</div>
+                        <div class="finance-grid">
+                            <div class="stat-box info">
+                                <div class="label">Цена одной комбинации</div>
+                                <div class="value" id="grid-price">{{ grid_price | default("0") }}</div>
+                            </div>
+
+                            <div class="stat-box info">
+                                <div class="label">Сумма комбинаций</div>
+                                <div class="value" id="combinations-amount-total">{{ combinations_amount_total | default("0") }}</div>
+                                <div class="subvalue">
+                                    {{ grids_total }} сеток × <span id="grid-price-sub">{{ grid_price | default("0") }}</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-box info">
+                                <div class="label">Призовой фонд</div>
+                                <div class="value" id="prize-fund-amount">{{ prize_fund_amount | default("0") }}</div>
+                                <div class="subvalue">
+                                    <span id="prize-fund-percent">{{ prize_fund_percent | default("0") }}</span>% от суммы комбинаций
+                                </div>
+                            </div>
+
+                            <div class="stat-box success">
+                                <div class="label">Общая сумма призов</div>
+                                <div class="value" id="total-prize-amount">{{ total_prize_amount | default("0") }}</div>
+                            </div>
+
+                            <div class="stat-box success">
+                                <div class="label">Остаток в джекпот</div>
+                                <div class="value" id="jackpot-rollover-amount">{{ jackpot_rollover_amount | default("0") }}</div>
+                                <div class="subvalue">
+                                    Применён: <span id="jackpot-applied-to-pool">{{ "Да" if jackpot_applied_to_pool else "Нет" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-box highlight">
+                                <div class="label">Следующий джекпот</div>
+                                <div class="value" id="jackpot-next-display-amount">{{ jackpot_next_display_amount | default("0") }}</div>
+                                <div class="subvalue">
+                                    Накоплено после: <span id="jackpot-accumulated-after">{{ jackpot_accumulated_after | default("0") }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="numbers-row">
+                            <div class="numbers-label">Выпавшие числа:</div>
+                            <div id="drawn-numbers-container" style="display:flex; gap:10px; flex-wrap:wrap;">
+                                {% for n in drawn_numbers %}
+                                    <div class="ball">{{ n }}</div>
+                                {% endfor %}
+
+                                {% for _ in range(5 - drawn_numbers|length) %}
+                                    <div class="ball empty"></div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="section-title">Результаты по категориям</div>
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Категория</th>
+                                <th>Победителей</th>
+                                <th>Выигрыш</th>
+                            </tr>
+                            </thead>
+                            <tbody id="results-body">
+                            {% for row in results_rows %}
+                                <tr>
+                                    <td>{{ row.name }}</td>
+                                    <td>{{ row.winners }}</td>
+                                    <td>{{ row.prize }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+
+                        <div class="section-title">Статистика по билетам</div>
+                        <table>
+                            <tbody>
+                            <tr>
+                                <td>Всего билетов</td>
+                                <td id="ticket-total">{{ payload.stats_snapshot.ticket_counts.total if payload.stats_snapshot and payload.stats_snapshot.ticket_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Без совпадений</td>
+                                <td id="ticket-without-matches">{{ payload.stats_snapshot.ticket_counts.without_matches if payload.stats_snapshot and payload.stats_snapshot.ticket_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>С любым совпадением</td>
+                                <td id="ticket-with-any-match">{{ payload.stats_snapshot.ticket_counts.with_any_match if payload.stats_snapshot and payload.stats_snapshot.ticket_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>С выигрышем</td>
+                                <td id="ticket-with-win">{{ payload.stats_snapshot.ticket_counts.with_win if payload.stats_snapshot and payload.stats_snapshot.ticket_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>С выигрышем сейчас</td>
+                                <td id="ticket-with-win-now">{{ payload.stats_snapshot.ticket_counts.with_win_now if payload.stats_snapshot and payload.stats_snapshot.ticket_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Лучшее совпадение по билетам</td>
+                                <td class="json-cell" id="ticket-best-match">{{ payload.stats_snapshot.ticket_counts.by_best_match_count if payload.stats_snapshot and payload.stats_snapshot.ticket_counts else {} }}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="section-title">Статистика по сеткам</div>
+                        <table>
+                            <tbody>
+                            <tr>
+                                <td>Всего сеток</td>
+                                <td id="grid-total">{{ payload.stats_snapshot.grid_counts.total if payload.stats_snapshot and payload.stats_snapshot.grid_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Без совпадений</td>
+                                <td id="grid-without-matches">{{ payload.stats_snapshot.grid_counts.without_matches if payload.stats_snapshot and payload.stats_snapshot.grid_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>С любым совпадением</td>
+                                <td id="grid-with-any-match">{{ payload.stats_snapshot.grid_counts.with_any_match if payload.stats_snapshot and payload.stats_snapshot.grid_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Выигрышных сеток</td>
+                                <td id="grid-winning">{{ payload.stats_snapshot.grid_counts.winning if payload.stats_snapshot and payload.stats_snapshot.grid_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Выигрышных сеток сейчас</td>
+                                <td id="grid-winning-now">{{ payload.stats_snapshot.grid_counts.winning_now if payload.stats_snapshot and payload.stats_snapshot.grid_counts else 0 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Распределение по совпадениям</td>
+                                <td class="json-cell" id="grid-by-match">{{ payload.stats_snapshot.grid_counts.by_match_count if payload.stats_snapshot and payload.stats_snapshot.grid_counts else {} }}</td>
+                            </tr>
+                            <tr>
+                                <td>Выигрышные по совпадениям</td>
+                                <td class="json-cell" id="grid-winning-by-match">{{ payload.stats_snapshot.grid_counts.winning_by_match_count if payload.stats_snapshot and payload.stats_snapshot.grid_counts else {} }}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="muted" id="bottom-summary">
+                            Осталось шаров: {{ remaining_balls }} |
+                            Опубликован: {{ "Да" if is_published else "Нет" }}
+                        </div>
+                    </div>
+
+                    <div class="side-stack">
+                        <div>
+                            <div class="section-title">Призовые категории</div>
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Категория</th>
+                                    <th>Ровно сейчас</th>
+                                    <th>Минимум сейчас</th>
+                                    <th>Могут достичь</th>
+                                </tr>
+                                </thead>
+                                <tbody id="categories-table-body">
+                                {% for item in categories %}
+                                    <tr>
+                                        <td>{{ item.name }}</td>
+                                        <td>{{ item.exact_now }}</td>
+                                        <td>{{ item.at_least_now }}</td>
+                                        <td>{{ item.can_still_reach }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+
+                            <div class="muted" id="jackpot-winners-text" style="margin-top: 16px;">
+                                Победителей по джекпоту: {{ jackpot_winners }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="section-title">Джекпот</div>
+                            <table>
+                                <tbody>
+                                <tr>
+                                    <td>Базовый джекпот</td>
+                                    <td id="jackpot-base-table">{{ jackpot_base_amount | default("0") }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Накоплено до тиража</td>
+                                    <td id="jackpot-accumulated-before">{{ jackpot_accumulated_before | default("0") }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Показываемый джекпот</td>
+                                    <td id="jackpot-display-table">{{ jackpot_amount | default("0") }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Джекпот выигран</td>
+                                    <td id="jackpot-won">{{ "Да" if jackpot_snapshot.won else "Нет" }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Победителей джекпота</td>
+                                    <td id="jackpot-winners-count">{{ jackpot_winners }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Остаток в накопление</td>
+                                    <td id="jackpot-rollover-table">{{ jackpot_rollover_amount | default("0") }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Накоплено после тиража</td>
+                                    <td id="jackpot-accumulated-after-table">{{ jackpot_accumulated_after | default("0") }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Следующий показываемый джекпот</td>
+                                    <td id="jackpot-next-display-table">{{ jackpot_next_display_amount | default("0") }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Применён к пулу</td>
+                                    <td id="jackpot-applied-table">{{ "Да" if jackpot_applied_to_pool else "Нет" }}</td>
+                                </tr>
+                                <tr>
+                                    <td>ID транзакции</td>
+                                    <td class="json-cell" id="jackpot-transaction-id">{{ jackpot_applied_transaction_id or "—" }}</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div>
+                            <div class="section-title">Техническая сводка</div>
+                            <table>
+                                <tbody>
+                                <tr>
+                                    <td>Код тиража</td>
+                                    <td id="meta-draw-code">{{ draw_code }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Состояние</td>
+                                    <td id="meta-state">{{ state }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Шаг</td>
+                                    <td id="meta-step">{{ payload.step_no if payload else 0 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Последний шар</td>
+                                    <td id="meta-ball">{{ payload.ball_number if payload else "—" }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Осталось шаров</td>
+                                    <td id="meta-remaining">{{ remaining_balls }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Опубликован</td>
+                                    <td id="meta-published">{{ "Да" if is_published else "Нет" }}</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentVersion = {{ event_version | default(0) }};
+
+    function money(value) {
+        if (value === null || value === undefined || value === "") {
+            return "0";
+        }
+        return String(value);
+    }
+
+    function yesNo(value) {
+        return value ? "Да" : "Нет";
+    }
+
+    function buildBalls(drawnNumbers) {
+        const maxBalls = 5;
+        let html = "";
+
+        for (const n of drawnNumbers) {
+            html += `<div class="ball">${n}</div>`;
+        }
+
+        for (let i = drawnNumbers.length; i < maxBalls; i++) {
+            html += `<div class="ball empty"></div>`;
+        }
+
+        return html;
+    }
+
+    function buildResultsRows(categories, jackpotAmount) {
+        const wanted = [5, 4, 3, 2];
+        let html = "";
+
+        for (const matchCount of wanted) {
+            const item = categories.find(x => Number(x.match_count) === matchCount);
+            const prize = matchCount === 5
+                ? jackpotAmount
+                : (item ? item.prize_amount : "0");
+
+            html += `
+                <tr>
+                    <td>${item ? item.name : `${matchCount} из 5`}</td>
+                    <td>${item ? item.exact_now : 0}</td>
+                    <td>${prize}</td>
+                </tr>
+            `;
+        }
+
+        return html;
+    }
+
+    function buildCategoriesTable(categories) {
+        return categories.map(item => `
+            <tr>
+                <td>${item.name}</td>
+                <td>${item.exact_now ?? 0}</td>
+                <td>${item.at_least_now ?? 0}</td>
+                <td>${item.can_still_reach ?? 0}</td>
+            </tr>
+        `).join("");
+    }
+
+    function updateDashboard(eventWrapper) {
+        const eventName = eventWrapper.event || "";
+        const payload = eventWrapper.payload || {};
+        const stats = payload.stats_snapshot || {};
+        const categories = stats.categories || [];
+        const ticketCounts = stats.ticket_counts || {};
+        const gridCounts = stats.grid_counts || {};
+
+        const finance = payload.finance_snapshot || {};
+        const jackpotSnapshot = finance.jackpot || {};
+        const jackpotCategory = categories.find(x => Number(x.match_count) === 5);
+
+        const jackpotAmount = money(
+            jackpotSnapshot.display_amount || jackpotCategory?.prize_amount || "0"
+        );
+
+        const jackpotWinners = jackpotCategory?.exact_now ?? jackpotSnapshot.winners_count ?? 0;
+
+        document.getElementById("event-name").textContent = eventName || "—";
+        document.getElementById("draw-code").textContent = payload.draw_code || "—";
+        document.getElementById("state").textContent = payload.state || "—";
+        document.getElementById("state-badge-text").textContent = payload.state || "—";
+        document.getElementById("draw-title").textContent =
+            `Выявление победителей — Лотерея "${payload.draw_code || "—"}"`;
+
+        document.getElementById("sold-tickets").textContent =
+            payload.participants_count ?? 0;
+
+        document.getElementById("grids-total").textContent =
+            payload.grids_total ?? 0;
+
+        document.getElementById("jackpot-amount").textContent = jackpotAmount;
+
+        document.getElementById("grid-price").textContent =
+            money(finance.grid_price);
+
+        document.getElementById("grid-price-sub").textContent =
+            money(finance.grid_price);
+
+        document.getElementById("combinations-amount-total").textContent =
+            money(finance.combinations_amount_total);
+
+        document.getElementById("prize-fund-percent").textContent =
+            money(finance.prize_fund_percent);
+
+        document.getElementById("prize-fund-amount").textContent =
+            money(finance.prize_fund_amount);
+
+        document.getElementById("total-prize-amount").textContent =
+            money(finance.total_prize_amount);
+
+        document.getElementById("jackpot-base-amount").textContent =
+            money(jackpotSnapshot.base_amount);
+
+        document.getElementById("jackpot-rollover-amount").textContent =
+            money(jackpotSnapshot.rollover_amount);
+
+        document.getElementById("jackpot-next-display-amount").textContent =
+            money(jackpotSnapshot.next_display_amount);
+
+        document.getElementById("jackpot-accumulated-after").textContent =
+            money(jackpotSnapshot.accumulated_after);
+
+        document.getElementById("jackpot-applied-to-pool").textContent =
+            yesNo(jackpotSnapshot.applied_to_pool);
+
+        document.getElementById("drawn-numbers-container").innerHTML =
+            buildBalls(payload.drawn_numbers || []);
+
+        document.getElementById("results-body").innerHTML =
+            buildResultsRows(categories, jackpotAmount);
+
+        document.getElementById("categories-table-body").innerHTML =
+            buildCategoriesTable(categories);
+
+        document.getElementById("jackpot-winners-text").textContent =
+            `Победителей по джекпоту: ${jackpotWinners}`;
+
+        document.getElementById("ticket-total").textContent =
+            ticketCounts.total ?? 0;
+
+        document.getElementById("ticket-without-matches").textContent =
+            ticketCounts.without_matches ?? 0;
+
+        document.getElementById("ticket-with-any-match").textContent =
+            ticketCounts.with_any_match ?? 0;
+
+        document.getElementById("ticket-with-win").textContent =
+            ticketCounts.with_win ?? 0;
+
+        document.getElementById("ticket-with-win-now").textContent =
+            ticketCounts.with_win_now ?? 0;
+
+        document.getElementById("ticket-best-match").textContent =
+            JSON.stringify(ticketCounts.by_best_match_count || {}, null, 2);
+
+        document.getElementById("grid-total").textContent =
+            gridCounts.total ?? 0;
+
+        document.getElementById("grid-without-matches").textContent =
+            gridCounts.without_matches ?? 0;
+
+        document.getElementById("grid-with-any-match").textContent =
+            gridCounts.with_any_match ?? 0;
+
+        document.getElementById("grid-winning").textContent =
+            gridCounts.winning ?? 0;
+
+        document.getElementById("grid-winning-now").textContent =
+            gridCounts.winning_now ?? 0;
+
+        document.getElementById("grid-by-match").textContent =
+            JSON.stringify(gridCounts.by_match_count || {}, null, 2);
+
+        document.getElementById("grid-winning-by-match").textContent =
+            JSON.stringify(gridCounts.winning_by_match_count || {}, null, 2);
+
+        document.getElementById("bottom-summary").textContent =
+            `Осталось шаров: ${payload.remaining_balls ?? 0} | Опубликован: ${yesNo(payload.is_published)}`;
+
+        document.getElementById("jackpot-base-table").textContent =
+            money(jackpotSnapshot.base_amount);
+
+        document.getElementById("jackpot-accumulated-before").textContent =
+            money(jackpotSnapshot.accumulated_before);
+
+        document.getElementById("jackpot-display-table").textContent =
+            jackpotAmount;
+
+        document.getElementById("jackpot-won").textContent =
+            yesNo(jackpotSnapshot.won);
+
+        document.getElementById("jackpot-winners-count").textContent =
+            jackpotWinners;
+
+        document.getElementById("jackpot-rollover-table").textContent =
+            money(jackpotSnapshot.rollover_amount);
+
+        document.getElementById("jackpot-accumulated-after-table").textContent =
+            money(jackpotSnapshot.accumulated_after);
+
+        document.getElementById("jackpot-next-display-table").textContent =
+            money(jackpotSnapshot.next_display_amount);
+
+        document.getElementById("jackpot-applied-table").textContent =
+            yesNo(jackpotSnapshot.applied_to_pool);
+
+        document.getElementById("jackpot-transaction-id").textContent =
+            jackpotSnapshot.applied_transaction_id || "—";
+
+        document.getElementById("meta-draw-code").textContent =
+            payload.draw_code ?? "—";
+
+        document.getElementById("meta-state").textContent =
+            payload.state ?? "—";
+
+        document.getElementById("meta-step").textContent =
+            payload.step_no ?? 0;
+
+        document.getElementById("meta-ball").textContent =
+            payload.ball_number ?? "—";
+
+        document.getElementById("meta-remaining").textContent =
+            payload.remaining_balls ?? 0;
+
+        document.getElementById("meta-published").textContent =
+            yesNo(payload.is_published);
+    }
+
+    async function pollLatestEvent() {
+        try {
+            const response = await fetch("/debug/last-event/", {
+                cache: "no-store"
+            });
+            const data = await response.json();
+
+            if (typeof data.version === "number" && data.version > currentVersion) {
+                currentVersion = data.version;
+                updateDashboard(data.event || {});
+            }
+        } catch (error) {
+            console.error("Polling error:", error);
+        }
+    }
+
+    setInterval(pollLatestEvent, 2000);
+</script>
+</body>
+</html>
